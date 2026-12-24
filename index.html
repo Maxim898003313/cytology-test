@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Цитология — Тестирование</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-title">Цитология</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-topbar-home" class="topbar-home-btn" type="button" hidden>
+          На главную
+        </button>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Переключить тему">
+          <span class="theme-icon" id="theme-icon" aria-hidden="true">🌙</span>
+          <span class="theme-label" id="theme-label">Тёмная тема</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ЭКРАН 1: СТАРТОВЫЙ ЭКРАН -->
+    <section id="screen-start" class="screen active">
+      <div class="card">
+        <div class="card-header">
+          <span class="badge">Тест</span>
+          <h1>Цитология</h1>
+          <p class="subtitle">Выберите типы вопросов, которые хотите включить в прохождение.</p>
+        </div>
+
+        <div class="type-list" role="group" aria-label="Типы вопросов">
+          <label class="type-option">
+            <input type="checkbox" name="qtype" value="choice">
+            <span class="type-checkbox" aria-hidden="true"></span>
+            <span class="type-content">
+              <span class="type-title">Тесты</span>
+              <span class="type-desc">Выбор одного правильного варианта ответа · <span id="count-choice">0</span> вопр.</span>
+            </span>
+          </label>
+
+          <label class="type-option">
+            <input type="checkbox" name="qtype" value="written">
+            <span class="type-checkbox" aria-hidden="true"></span>
+            <span class="type-content">
+              <span class="type-title">Вопросы с ответом</span>
+              <span class="type-desc">Ответ вводится вручную (самопроверка) · <span id="count-written">0</span> вопр.</span>
+            </span>
+          </label>
+
+          <label class="type-option">
+            <input type="checkbox" name="qtype" value="order">
+            <span class="type-checkbox" aria-hidden="true"></span>
+            <span class="type-content">
+              <span class="type-title">Расстановка</span>
+              <span class="type-desc">Расставить пункты в правильном порядке (самопроверка) · <span id="count-order">0</span> вопр.</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="card-actions">
+          <button id="btn-start-next" class="btn btn-primary btn-lg btn-block" type="button" disabled>
+            Далее
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 2: КОЛИЧЕСТВО ВОПРОСОВ -->
+    <section id="screen-count" class="screen" hidden>
+      <div class="card">
+        <div class="card-header">
+          <button id="btn-count-back" class="btn-link" type="button">← Назад к выбору типов</button>
+          <h2>Количество вопросов</h2>
+          <p class="subtitle" id="count-available-info">Доступно вопросов: 0</p>
+        </div>
+
+        <div class="count-input-wrap">
+          <label for="question-count-input" class="input-label">Введите число вопросов (0 — все доступные):</label>
+          <input
+            id="question-count-input"
+            class="text-input count-input"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            autocomplete="off"
+            placeholder="Например: 20 или 0"
+            value="20"
+          >
+          <div class="preset-chips" id="preset-chips">
+            <button type="button" class="chip" data-val="10">10</button>
+            <button type="button" class="chip" data-val="20">20</button>
+            <button type="button" class="chip" data-val="30">30</button>
+            <button type="button" class="chip" data-val="0">Все (0)</button>
+          </div>
+          <p class="hint" id="count-proportion-hint" hidden>
+            При выборе тестов вместе с другими типами (кроме 0): ~90% тестов и ~10% остальных вопросов (минимум 1 другой вопрос, если всего 2 и больше).
+          </p>
+        </div>
+
+        <div class="card-actions">
+          <button id="btn-start-quiz" class="btn btn-primary btn-lg btn-block" type="button">
+            Начать тест
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 3: ПРОХОЖДЕНИЕ ТЕСТА -->
+    <section id="screen-quiz" class="screen" hidden>
+      <div class="quiz-meta">
+        <div class="quiz-meta-row">
+          <span class="quiz-counter" id="quiz-counter">Вопрос 1 из 20</span>
+          <span class="quiz-score" id="quiz-score" hidden>Баллы: 0</span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="card quiz-card">
+        <div class="quiz-card-top">
+          <span class="badge" id="quiz-type-badge">Тест</span>
+          <span class="quiz-progress-sub" id="quiz-checked-sub">Проверено: 0 из 20</span>
+        </div>
+
+        <h2 class="quiz-question" id="quiz-question-text">Текст вопроса</h2>
+        <p class="quiz-subtitle" id="quiz-question-subtitle" hidden></p>
+
+        <div id="quiz-answer-area" class="quiz-answer-area"></div>
+
+        <div id="quiz-notice" class="quiz-notice" hidden></div>
+
+        <div class="quiz-actions">
+          <button id="btn-check" class="btn btn-secondary btn-lg" type="button">Проверить</button>
+          <button id="btn-next" class="btn btn-primary btn-lg" type="button">Далее</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 4: ИТОГИ -->
+    <section id="screen-summary" class="screen" hidden>
+      <div class="card summary-hero">
+        <span class="badge">Результаты</span>
+        <h2>Тест завершён</h2>
+
+        <div id="summary-score-block" class="score-block" hidden>
+          <div class="score-numbers">
+            <span class="score-big" id="summary-score-value">0 / 0</span>
+            <span class="score-percent" id="summary-score-percent">0%</span>
+          </div>
+          <p class="score-caption">Баллы и процент считаются только по тестам с выбором ответа</p>
+        </div>
+
+        <div id="summary-no-tests-note" class="subtitle" hidden>
+          В этом прохождении не было тестов с выбором ответа. Сравните свои ответы с эталонными ниже.
+        </div>
+
+        <div class="summary-actions">
+          <button id="btn-retry" class="btn btn-primary btn-lg" type="button">Пройти заново</button>
+          <button id="btn-home" class="btn btn-secondary btn-lg" type="button">На главную</button>
+        </div>
+      </div>
+
+      <div id="summary-mistakes-block" class="card summary-section" hidden>
+        <h3>Ошибки в тестах</h3>
+        <div id="summary-mistakes-list" class="summary-list"></div>
+      </div>
+
+      <div id="summary-other-block" class="card summary-section" hidden>
+        <h3>Вопросы для самопроверки</h3>
+        <div id="summary-other-list" class="summary-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ ВЫХОДА -->
+  <div id="confirm-home-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-home-title" hidden>
+    <div class="modal-card">
+      <h3 id="confirm-home-title" class="modal-title">Выйти на главную?</h3>
+      <p class="modal-text">Прогресс не сохранится.</p>
+      <div class="modal-actions">
+        <button id="btn-confirm-cancel" class="btn btn-secondary btn-lg" type="button">Отмена</button>
+        <button id="btn-confirm-ok" class="btn btn-primary btn-lg" type="button">Окей</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
